@@ -1,5 +1,9 @@
-# ===== MAIN 15 - MAGO'S STORE #2K - CORRIGE SYNTAXERROR =====
-# Versao 15 - MAIN 14 + corrige linha 736 quebrada + remove resto de on_message duplicado
+# ===== MAIN 17 - MAGO'S STORE #2K - TOKEN DO RENDER =====
+# Versao 17 - MAIN 16 + token pega do Environment do Render, não do .env
+# NO RENDER NÃO TEM .env! O token fica em Environment > DISCORD_TOKEN
+
+# IMPORTANTE: No Render > Environment, coloca PYTHON_VERSION=3.12.0 também, pra garantir
+
 
 
 
@@ -907,18 +911,40 @@ try:
 except Exception as e:
     print(f"Keep-alive não ligou (não precisa se for Background Worker): {e}")
 
-# O MAIN 13 não tinha bot.run no final, então o Render subia e já desligava = Failed
-# Agora tem bot.run + aviso se faltar o TOKEN
 
-if __name__ == "__main__":
-    import os
-    _token = os.getenv("DISCORD_TOKEN")
-    if not _token:
-        print("ERRO: DISCORD_TOKEN não encontrado! Vai em Environment no Render e coloca o token!")
-        # Mantém o site vivo pra tu ver que o serviço subiu, mas o bot não vai logar sem token
-        import time
-        while True:
-            time.sleep(60)
-    else:
-        print("Iniciando bot...")
-        bot.run(_token)
+# ===== MAIN 17 - TOKEN DO RENDER (não usa .env) =====
+# No Render NÃO tem arquivo .env. O token fica em Environment > DISCORD_TOKEN
+# Esse código pega o token de 3 lugares, nessa ordem:
+# 1. Environment do Render (o certo)
+# 2. Arquivo .env se existir (só no PC)
+# 3. Se não achar, mostra erro claro no log e não quebra com erro estranho
+import os as _os17
+def _pegar_token():
+    tok = _os17.getenv("DISCORD_TOKEN")
+    if tok:
+        return tok.strip().strip('"').strip("'")
+    # Tenta ler .env se existir (só pra testar no PC, no Render não precisa)
+    try:
+        if _os17.path.exists(".env"):
+            with open(".env", "r", encoding="utf-8") as f:
+                for linha in f:
+                    if "DISCORD_TOKEN" in linha and "=" in linha:
+                        return linha.split("=", 1)[1].strip().strip('"').strip("'")
+    except:
+        pass
+    return None
+
+_TOKEN_FINAL = _pegar_token()
+if not _TOKEN_FINAL:
+    print("ERRO: DISCORD_TOKEN não encontrado! Vai em Render > Environment e cria DISCORD_TOKEN com teu token.")
+else:
+    print("Token achado no Environment! Iniciando bot...")
+
+if not _TOKEN_FINAL:
+    print('ERRO: DISCORD_TOKEN nao encontrado! Vai em Render > Environment e cria DISCORD_TOKEN')
+    import time
+    while True:
+        time.sleep(60)
+else:
+    print('Iniciando bot...')
+    bot.run(_TOKEN_FINAL)
