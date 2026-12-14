@@ -1,6 +1,6 @@
-# ===== MAIN 14 - MAGO'S STORE #2K - CORRIGE FAILED =====
-# Versao 14 - MAIN 13 + bot.run no final (era isso que causava Failed)
-# Usa Web Service FREE, não Background Worker
+# ===== MAIN 15 - MAGO'S STORE #2K - CORRIGE SYNTAXERROR =====
+# Versao 15 - MAIN 14 + corrige linha 736 quebrada + remove resto de on_message duplicado
+
 
 
 
@@ -733,8 +733,7 @@ async def criar_painel_recompensas(interaction: discord.Interaction, canal: disc
     embed.add_field(name="👑 70 créditos = cupom 30% desconto", value="⠀", inline=False)
     embed.add_field(name="🚀 80 créditos = 20 reais no Pix", value="⠀", inline=False)
     embed.add_field(name="🤍 100 créditos = 20 reais no Pix + cupom 20% desconto", value="⠀", inline=False)
-    embed.add_field(name="Como resgatar?", value="Escolhe no menu abaixo! Se tu tiver créditos, abre ticket automático.
-Processamos em até 24h.", inline=False)
+    embed.add_field(name="Como resgatar?", value="Escolhe no menu abaixo! Se tu tiver creditos, abre ticket automatico. Processamos em ate 24h.", inline=False)
     embed.add_field(name="Como ver meus créditos?", value="Vai em #consultar-creditos e digite `.cd`", inline=False)
     embed.add_field(name="✨", value="Quanto mais você compra e deixa feedback, mais rápido junta! ✨", inline=False)
     embed.set_footer(text="MAGO'S STORE #2K 💜 • Troque seus créditos")
@@ -772,66 +771,6 @@ async def ver_creditos_cmd(interaction: discord.Interaction, pessoa: discord.Mem
     info = _get_creditos(str(pessoa.id))
     await interaction.response.send_message(f"🪙 Créditos de {pessoa.mention}:\nAtuais: **{info['creditos']}**\nTotal ganho: {info['total_ganho']}\nTotal gasto: {info['total_gasto']}", ephemeral=True)
 
-
-
-        return
-
-    # Se for no canal consultar-creditos
-    try:
-        nome_canal = message.channel.name.lower() if hasattr(message.channel, 'name') else ""
-    except:
-        nome_canal = ""
-
-    if nome_canal == "consultar-creditos":
-        texto = message.content.strip().lower()
-        # Só deixa passar se for EXATAMENTE .cd
-        if texto != ".cd":
-            try:
-                await message.delete()
-            except:
-                pass
-            # Avisa no PV pra não poluir o canal - só 1 vez, sem spam
-            # Se a pessoa ficar mandando, o bot só apaga, não fica mandando PV toda hora
-            # Pra não spamar, manda aviso no canal que some em 3 segundos
-            try:
-                aviso = await message.channel.send(f"{message.author.mention} Nesse canal só pode digitar `.cd`! 💜", delete_after=3)
-            except:
-                pass
-            return
-
-    # Deixa os comandos (.cd) funcionarem normalmente
-    await bot.process_commands(message)
-
-# Staff: pode falar em qualquer lugar
-
-
-        return
-
-    # Se for no canal consultar-creditos
-    try:
-        nome_canal = message.channel.name.lower() if hasattr(message.channel, 'name') else ""
-    except:
-        nome_canal = ""
-
-    if nome_canal == "consultar-creditos":
-        texto = message.content.strip().lower()
-        # Só deixa passar se for EXATAMENTE .cd
-        if texto != ".cd":
-            try:
-                await message.delete()
-            except:
-                pass
-            # Avisa no PV pra não poluir o canal - só 1 vez, sem spam
-            # Se a pessoa ficar mandando, o bot só apaga, não fica mandando PV toda hora
-            # Pra não spamar, manda aviso no canal que some em 3 segundos
-            try:
-                aviso = await message.channel.send(f"{message.author.mention} Nesse canal só pode digitar `.cd`! 💜", delete_after=3)
-            except:
-                pass
-            return
-
-    # Deixa os comandos (.cd) funcionarem normalmente
-    await bot.process_commands(message)
 
 
 
@@ -968,7 +907,6 @@ try:
 except Exception as e:
     print(f"Keep-alive não ligou (não precisa se for Background Worker): {e}")
 
-# ===== MAIN 14 - CORREÇÃO DO FAILED =====
 # O MAIN 13 não tinha bot.run no final, então o Render subia e já desligava = Failed
 # Agora tem bot.run + aviso se faltar o TOKEN
 
