@@ -1,5 +1,7 @@
-# ===== MAIN 22 - MAGO'S STORE #2K - SÓ .cd, SEM /cd =====
-# Versao 22 - MAIN 21 SEM /cd slash (tava dando CommandAlreadyRegistered: Command 'cd' already registered)
+# ===== MAIN 23 - MAGO'S STORE #2K - NOME DO CANAL COM EMOJI =====
+# Versao 23 - MAIN 22 + corrige nome do canal: era == 'consultar-creditos' exato e o canal é '🔍 • consultar-creditos' com emoji
+# Agora usa 'in' (contém) em vez de == (igual), então funciona com emoji, bolinha, etc
+
 # Agora só existe .cd com ponto, nada de /cd
 
 # Cliente: só .cd no #consultar-creditos, !cd não responde mais
@@ -598,7 +600,7 @@ RECOMPENSAS = [
 @bot.command(name="cd")
 async def cd_cmd(ctx):
     # Só funciona no canal consultar-creditos
-    if ctx.channel.name.lower() != "consultar-creditos":
+    if "consultar-creditos" not in ctx.channel.name.lower():
         # Apaga a mensagem pra não poluir outro canal e avisa no PV / efêmero via mensagem que some
         try:
             await ctx.message.delete()
@@ -828,7 +830,7 @@ async def on_message(message):
         return
 
     # 1. #consultar-creditos - SÓ .cd
-    if nome_canal == "consultar-creditos":
+    if "consultar-creditos" in nome_canal:
         if message.content.strip().lower() != ".cd":
             try: await message.delete()
             except: pass
@@ -839,14 +841,14 @@ async def on_message(message):
         return
 
     # 2. #solicitar-estoque - pode digitar normal
-    if nome_canal == "solicitar-estoque":
+    if "solicitar-estoque" in nome_canal:
         await bot.process_commands(message)
         return
 
     # 3. QUALQUER OUTRO CANAL - cliente não pode nem enviar mensagem, apaga tudo
     # Isso vale pra #recompensas, #nitro, #feedback, #como-funciona, etc
     # Se ele tentar falar, apaga e avisa no PV / mensagem que some
-    if nome_canal not in CANAIS_ABERTOS_PRA_DIGITAR:
+    if not any(x in nome_canal for x in CANAIS_ABERTOS_PRA_DIGITAR):
         try: await message.delete()
         except: pass
         try: await message.channel.send(f"{message.author.mention} Esse canal é só leitura! Tu só pode digitar em #consultar-creditos (só `.cd`) e #solicitar-estoque! 💜", delete_after=4)
@@ -873,7 +875,7 @@ async def travar_canais(interaction: discord.Interaction):
             continue
         try:
             everyone = guild.default_role
-            if nome in CANAIS_ABERTOS_PRA_DIGITAR:
+            if any(x in nome for x in CANAIS_ABERTOS_PRA_DIGITAR):
                 # Deixa digitar
                 await canal.set_permissions(everyone, send_messages=True, read_messages=True)
                 abertos.append(f"#{canal.name}")
