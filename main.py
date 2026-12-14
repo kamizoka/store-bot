@@ -1,6 +1,8 @@
-# ===== MAIN 12 - MAGO'S STORE #2K - SÓ 2 CANAIS ABERTOS =====
-# Versao 12 - MAIN 11 + só #consultar-creditos e #solicitar-estoque abertos, resto travado
-# Regra: #consultar-creditos = só .cd, #solicitar-estoque = pode pedir, resto = só leitura, ticket = pode falar
+# ===== MAIN 13 - MAGO'S STORE #2K - RENDER FREE =====
+# Versao 13 - MAIN 12 + keep-alive pra funcionar no Web Service FREE do Render
+# IMPORTANTE: No Render, usa Web Service (tem Free), NÃO usa Background Worker (é pago $7)
+# requirements.txt agora precisa ter: discord.py==2.3.2 + flask
+
 
 
 
@@ -800,9 +802,6 @@ async def ver_creditos_cmd(interaction: discord.Interaction, pessoa: discord.Mem
     # Deixa os comandos (.cd) funcionarem normalmente
     await bot.process_commands(message)
 
-# ===== MAIN 12 - MAGO'S STORE #2K - SÓ 2 CANAIS ABERTOS =====
-# Versao 12 - MAIN 11 + só #consultar-creditos e #solicitar-estoque abertos pra digitar, resto travado
-# Regra: #consultar-creditos = só .cd, #solicitar-estoque = pode pedir, resto = só leitura, ticket = pode falar
 # Staff: pode falar em qualquer lugar
 
 
@@ -836,7 +835,6 @@ async def ver_creditos_cmd(interaction: discord.Interaction, pessoa: discord.Mem
 
 
 
-# ===== MAIN 12 - SÓ 2 CANAIS ABERTOS PRA DIGITAR =====
 # Regra da loja:
 # - ÚNICOS canais que o cliente consegue digitar:
 #   1. #consultar-creditos -> SÓ pode digitar .cd (resto apaga)
@@ -945,3 +943,28 @@ async def destravar_canal(interaction: discord.Interaction, canal: discord.TextC
         return
     await canal.set_permissions(interaction.guild.default_role, send_messages=True)
     await interaction.response.send_message(f"✅ {canal.mention} destravado! Agora todo mundo pode digitar lá.", ephemeral=True)
+
+
+# ===== MAIN 13 - KEEP ALIVE PRO RENDER FREE (Web Service) =====
+# No Render, Background Worker é PAGO ($7). Web Service tem FREE, mas dorme se ninguém acessar.
+# Esse código cria um sitezinho dentro do bot pra o Render achar que ele tá sendo usado e não dormir.
+# + tu usa o UptimeRobot pra dar ping de 5 em 5 min e ele fica online 24h de graça.
+
+import threading
+try:
+    from flask import Flask
+    _app_web = Flask(__name__)
+    @_app_web.route("/")
+    def _home():
+        return "Mago's Store Bot ta online! 💜"
+    @_app_web.route("/ping")
+    def _ping():
+        return "pong"
+    def _rodar_web():
+        import os
+        porta = int(os.environ.get("PORT", 10000))
+        _app_web.run(host="0.0.0.0", port=porta)
+    threading.Thread(target=_rodar_web, daemon=True).start()
+    print("Site keep-alive ligado!")
+except Exception as e:
+    print(f"Keep-alive não ligou (não precisa se for Background Worker): {e}")
