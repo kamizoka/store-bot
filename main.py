@@ -1,5 +1,7 @@
-# ===== MAIN 17 - MAGO'S STORE #2K - TOKEN DO RENDER =====
-# Versao 17 - MAIN 16 + token pega do Environment do Render, não do .env
+# ===== MAIN 18 - MAGO'S STORE #2K - SEM dotenv =====
+# Versao 18 - MAIN 17 SEM 'from dotenv import load_dotenv' (era isso que tava dando ModuleNotFoundError)
+# No Render não precisa de dotenv, o token vem do Environment > DISCORD_TOKEN
+
 # NO RENDER NÃO TEM .env! O token fica em Environment > DISCORD_TOKEN
 
 # IMPORTANTE: No Render > Environment, coloca PYTHON_VERSION=3.12.0 também, pra garantir
@@ -24,9 +26,7 @@ import os
 import discord
 from discord.ext import commands
 from discord import app_commands
-from dotenv import load_dotenv
 
-load_dotenv()
 TOKEN = os.getenv("DISCORD_TOKEN")
 GUILD_ID = os.getenv("GUILD_ID") # opcional: ID do teu servidor pra sincronizar mais rapido
 PIX_CHAVE = os.getenv("PIX_CHAVE", "sua-chave-pix-aqui")
@@ -912,7 +912,6 @@ except Exception as e:
     print(f"Keep-alive não ligou (não precisa se for Background Worker): {e}")
 
 
-# ===== MAIN 17 - TOKEN DO RENDER (não usa .env) =====
 # No Render NÃO tem arquivo .env. O token fica em Environment > DISCORD_TOKEN
 # Esse código pega o token de 3 lugares, nessa ordem:
 # 1. Environment do Render (o certo)
