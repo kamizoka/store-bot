@@ -1,5 +1,7 @@
-# ===== MAIN 21 - MAGO'S STORE #2K - SÓ .cd =====
-# Versao 21 - MAIN 20 SEM !cd - só .cd funciona agora
+# ===== MAIN 22 - MAGO'S STORE #2K - SÓ .cd, SEM /cd =====
+# Versao 22 - MAIN 21 SEM /cd slash (tava dando CommandAlreadyRegistered: Command 'cd' already registered)
+# Agora só existe .cd com ponto, nada de /cd
+
 # Cliente: só .cd no #consultar-creditos, !cd não responde mais
 
 # intents.message_content já tava True no código e os 3 já tavam ligados no portal, o problema era só o prefixo
@@ -946,25 +948,7 @@ _TOKEN_FINAL = _pegar_token()
 # Solução: além do .cd, agora tem /cd em barra, que funciona SEM intent
 # .cd continua funcionando se o intent tiver ligado, /cd funciona sempre
 
-@bot.tree.command(name="cd", description="Ver teus créditos - usa no #consultar-creditos")
-async def cd_slash(interaction: discord.Interaction):
-    # Só deixa usar no #consultar-creditos, igual o .cd
-    try:
-        nome = interaction.channel.name.lower() if hasattr(interaction.channel, 'name') else ""
-    except:
-        nome = ""
-    if nome != "consultar-creditos":
-        await interaction.response.send_message("O `/cd` só funciona no #consultar-creditos! Vai lá! 💜", ephemeral=True)
-        return
-    info = _get_creditos(str(interaction.user.id))
-    embed = discord.Embed(title="💰 SEUS CRÉDITOS", description=f"Olá {interaction.user.mention}!", color=0xffd700)
-    embed.add_field(name="🪙 Créditos atuais", value=f"**{info['creditos']} créditos**", inline=True)
-    embed.add_field(name="📈 Total ganho na vida", value=f"{info['total_ganho']} créditos", inline=True)
-    embed.add_field(name="🎁 Total gasto", value=f"{info['total_gasto']} créditos", inline=True)
-    embed.add_field(name="📋 Como ganhar?", value="A cada compra confirmada = **+1 crédito**!", inline=False)
-    embed.add_field(name="🏆 Como gastar?", value="Vai no #recompensas e escolhe no menu!", inline=False)
-    embed.set_footer(text="MAGO'S STORE #2K 💜")
-    await interaction.response.send_message(embed=embed, ephemeral=True)
+
 
 # Debug: loga quando o bot vê uma mensagem (pra tu ver no Render se o intent tá ligado)
 _orig_on_message = None
@@ -980,25 +964,7 @@ else:
 # Solução: além do .cd, agora tem /cd em barra, que funciona SEM intent
 # .cd continua funcionando se o intent tiver ligado, /cd funciona sempre
 
-@bot.tree.command(name="cd", description="Ver teus créditos - usa no #consultar-creditos")
-async def cd_slash(interaction: discord.Interaction):
-    # Só deixa usar no #consultar-creditos, igual o .cd
-    try:
-        nome = interaction.channel.name.lower() if hasattr(interaction.channel, 'name') else ""
-    except:
-        nome = ""
-    if nome != "consultar-creditos":
-        await interaction.response.send_message("O `/cd` só funciona no #consultar-creditos! Vai lá! 💜", ephemeral=True)
-        return
-    info = _get_creditos(str(interaction.user.id))
-    embed = discord.Embed(title="💰 SEUS CRÉDITOS", description=f"Olá {interaction.user.mention}!", color=0xffd700)
-    embed.add_field(name="🪙 Créditos atuais", value=f"**{info['creditos']} créditos**", inline=True)
-    embed.add_field(name="📈 Total ganho na vida", value=f"{info['total_ganho']} créditos", inline=True)
-    embed.add_field(name="🎁 Total gasto", value=f"{info['total_gasto']} créditos", inline=True)
-    embed.add_field(name="📋 Como ganhar?", value="A cada compra confirmada = **+1 crédito**!", inline=False)
-    embed.add_field(name="🏆 Como gastar?", value="Vai no #recompensas e escolhe no menu!", inline=False)
-    embed.set_footer(text="MAGO'S STORE #2K 💜")
-    await interaction.response.send_message(embed=embed, ephemeral=True)
+
 
 # Debug: loga quando o bot vê uma mensagem (pra tu ver no Render se o intent tá ligado)
 _orig_on_message = None
