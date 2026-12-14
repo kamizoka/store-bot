@@ -1,7 +1,7 @@
-# ===== MAIN 13 - MAGO'S STORE #2K - RENDER FREE =====
-# Versao 13 - MAIN 12 + keep-alive pra funcionar no Web Service FREE do Render
-# IMPORTANTE: No Render, usa Web Service (tem Free), NÃO usa Background Worker (é pago $7)
-# requirements.txt agora precisa ter: discord.py==2.3.2 + flask
+# ===== MAIN 14 - MAGO'S STORE #2K - CORRIGE FAILED =====
+# Versao 14 - MAIN 13 + bot.run no final (era isso que causava Failed)
+# Usa Web Service FREE, não Background Worker
+
 
 
 
@@ -945,7 +945,6 @@ async def destravar_canal(interaction: discord.Interaction, canal: discord.TextC
     await interaction.response.send_message(f"✅ {canal.mention} destravado! Agora todo mundo pode digitar lá.", ephemeral=True)
 
 
-# ===== MAIN 13 - KEEP ALIVE PRO RENDER FREE (Web Service) =====
 # No Render, Background Worker é PAGO ($7). Web Service tem FREE, mas dorme se ninguém acessar.
 # Esse código cria um sitezinho dentro do bot pra o Render achar que ele tá sendo usado e não dormir.
 # + tu usa o UptimeRobot pra dar ping de 5 em 5 min e ele fica online 24h de graça.
@@ -968,3 +967,20 @@ try:
     print("Site keep-alive ligado!")
 except Exception as e:
     print(f"Keep-alive não ligou (não precisa se for Background Worker): {e}")
+
+# ===== MAIN 14 - CORREÇÃO DO FAILED =====
+# O MAIN 13 não tinha bot.run no final, então o Render subia e já desligava = Failed
+# Agora tem bot.run + aviso se faltar o TOKEN
+
+if __name__ == "__main__":
+    import os
+    _token = os.getenv("DISCORD_TOKEN")
+    if not _token:
+        print("ERRO: DISCORD_TOKEN não encontrado! Vai em Environment no Render e coloca o token!")
+        # Mantém o site vivo pra tu ver que o serviço subiu, mas o bot não vai logar sem token
+        import time
+        while True:
+            time.sleep(60)
+    else:
+        print("Iniciando bot...")
+        bot.run(_token)
