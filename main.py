@@ -1,5 +1,13 @@
-# ===== MAIN 23 - MAGO'S STORE #2K - NOME DO CANAL COM EMOJI =====
-# Versao 23 - MAIN 22 + corrige nome do canal: era == 'consultar-creditos' exato e o canal é '🔍 • consultar-creditos' com emoji
+# ===== MAIN 28 - MAGO'S STORE #2K - IGUAL BOT RESENHA =====
+# Versao 28 - IGUAL BOT RESENHA: simples, só .json, salva sozinho, sem /backup, sem canal #backup
+# Como no resenha: placar.json salvava sozinho a cada vitória. Aqui creditos.json salva sozinho a cada compra/troca.
+# Deixa o Auto-Deploy LIGADO no Render igual o resenha, que ele atualiza sozinho quando tu sobe main.py novo
+# Não precisa digitar nenhum comando pra salvar
+
+# Era o exemplo dos produtos no /criar_painel, agora tá curto
+
+# Agora o /criar_painel corta o texto do menu pra 100 letras sozinho, não dá mais erro
+
 # Agora usa 'in' (contém) em vez de == (igual), então funciona com emoji, bolinha, etc
 
 # Agora só existe .cd com ponto, nada de /cd
@@ -234,7 +242,7 @@ class PainelManualModal(discord.ui.Modal, title="Criar Painel Manualmente"):
     # O Discord só deixa 5 campos no modal, então a gente usa assim:
     titulo_painel = discord.ui.TextInput(label="Título do painel", placeholder="Ex: 💎 NITRO - ESCOLHE TEU PRODUTO", max_length=100)
     descricao_painel = discord.ui.TextInput(label="Descrição do painel", style=discord.TextStyle.paragraph, placeholder="Ex: Escolhe no menu abaixo que abre teu ticket privado...", max_length=1000)
-    produtos_texto = discord.ui.TextInput(label="Produtos - 1 por linha", style=discord.TextStyle.paragraph, placeholder="Nitro 1 Mes | 25 | Nitro mensal\nNitro 3 Meses | 65 | Nitro trimestral\nNitro 1 Ano | 220 | Nitro anual", max_length=1500)
+    produtos_texto = discord.ui.TextInput(label="Produtos - 1 por linha", style=discord.TextStyle.paragraph, placeholder="Ex: Nitro 1 Mes | 25 | Nitro mensal", max_length=1500)
     texto_botao = discord.ui.TextInput(label="Texto do menu (opcional)", placeholder="Ex: 👇 Escolhe aqui...", required=False, max_length=80)
 
     def __init__(self, canal: discord.TextChannel):
@@ -290,7 +298,7 @@ class PainelManualView(discord.ui.View):
         for p in produtos:
             preco_txt = f"R$ {p['preco']:.2f}" if p['preco'] > 0 else "Consultar"
             options.append(discord.SelectOption(label=f"{p['nome']} - {preco_txt}", value=p['id'], description=p['desc'][:90]))
-        self.select = discord.ui.Select(placeholder=texto_menu[:100], options=options, custom_id=f"manual_{self.canal_origem}")
+        self.select = discord.ui.Select(placeholder=(texto_menu[:100] if texto_menu else "Escolhe...")[:100], options=options, custom_id=f"manual_{self.canal_origem}")
         self.select.callback = self.ao_escolher_manual
         self.add_item(self.select)
 
@@ -550,6 +558,8 @@ def _load_creditos():
     except:
         return {}
 
+# MAIN 28 - IGUAL BOT RESENHA: salva sozinho no .json, sem comando
+# Igual o placar.json do bot resenha: toda vez que ganha crédito, já salva no creditos.json sozinho
 def _save_creditos(d):
     try:
         with open(CREDITOS_FILE, "w", encoding="utf-8") as f:
